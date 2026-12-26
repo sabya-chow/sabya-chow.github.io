@@ -1,755 +1,224 @@
 <!DOCTYPE html>
+<!-- library design, before d2a449a3103f0b8dbd519a8c693b1e53f06b0e5a -->
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sabyasachi Chowdhury</title>
-  <style>
-    /* ── Reset & base ─────────────────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sabyasachi Chowdhury</title>
+<meta name="description" content="I am Sabyasachi Chowdhury, a banker and data scientist. I build AI systems that support decisions in financial supervision, macro-financial risk and probabilistic forecasting." />
+<meta property="og:title" content="Sabyasachi Chowdhury" />
+<meta property="og:description" content="I am Sabyasachi Chowdhury, a banker and data scientist. I build AI systems that support decisions in financial supervision, macro-financial risk and probabilistic forecasting." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310182b'/%3E%3Cpath d='M6 18h8L26 7v18z' fill='%238fa4ff'/%3E%3Cpath d='M6 18h8l12-2' stroke='%23fff' stroke-width='2.5' fill='none'/%3E%3C/svg%3E" />
+<style>
+@font-face { font-family:Archivo; src:url(library/archivo.woff2) format("woff2"); font-weight:100 900; font-stretch:62% 125%; font-display:swap; }
+:root { --ink:#10182b; --soft:#51607c; --ground:#fff; --mist:#eef1fa; --line:#d9dfec; --blue:#2340d8; --amber:#ffb547; }
+* { box-sizing:border-box; margin:0; }
+html { scroll-behavior:smooth; scroll-padding-top:76px; }
+body { background:var(--ground); color:var(--ink); font:17px/1.6 Archivo,-apple-system,"Segoe UI",sans-serif; -webkit-font-smoothing:antialiased; }
+a { color:inherit; } img { display:block; max-width:100%; } button { font:inherit; color:inherit; cursor:pointer; }
+:focus-visible { outline:3px solid var(--amber); outline-offset:3px; border-radius:4px; }
+.wide { max-width:1180px; margin:0 auto; padding:0 28px; }
+.skip { position:absolute; left:-999px; } .skip:focus { left:16px; top:12px; z-index:9; background:#fff; padding:10px 16px; }
+h1,h2,h3 { line-height:1.08; text-wrap:balance; font-stretch:112%; letter-spacing:-.02em; }
+h2 { font-size:clamp(1.9rem,3.6vw,2.7rem); font-weight:700; }
 
-    :root {
-      --bg:        #0d1117;
-      --bg2:       #161b22;
-      --bg3:       #21262d;
-      --border:    #30363d;
-      --text:      #e6edf3;
-      --muted:     #8b949e;
-      --accent:    #58a6ff;
-      --accent2:   #3fb950;
-      --warn:      #d29922;
-      --mono:      'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-      --sans:      -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    }
+.note { background:var(--ink); color:#dbe2f5; font-size:.88rem; padding:9px 0; } .note a { color:#fff; white-space:nowrap; }
+nav { position:sticky; top:0; z-index:5; background:rgba(255,255,255,.94); border-bottom:1px solid var(--line); }
+nav .wide { display:flex; justify-content:space-between; align-items:center; gap:20px; min-height:64px; } nav a { text-decoration:none; } nav div div { display:flex; gap:4px; } nav div div a { padding:12px; color:var(--soft); font-weight:500; } nav div div a:hover { color:var(--ink); } .me { font-weight:700; font-stretch:108%; white-space:nowrap; }
 
-    html { scroll-behavior: smooth; }
+header { background:var(--mist); overflow:hidden; position:relative; }
+.hello { padding-top:clamp(44px,7vw,92px); position:relative; z-index:1; } h1 { font-size:clamp(2.7rem,7.4vw,5.9rem); font-weight:750; letter-spacing:-.035em; line-height:.98; max-width:11ch; font-stretch:118%; } .hello p { max-width:47ch; margin-top:24px; font-size:clamp(1.05rem,1.6vw,1.25rem); color:#33415c; }
+#fan { display:block; width:100%; height:300px; }
+@media (min-width:861px) { header { min-height:min(760px,calc(100vh - 104px)); display:flex; flex-direction:column; } .hello { width:100%; padding-bottom:210px; } figure { margin-top:auto; } #fan { position:absolute; inset:0; height:100%; } figcaption { position:relative; } }
+figcaption { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:18px; color:var(--soft); font-size:.92rem; } figcaption button { border:1px solid #b9c4e0; background:#fff; border-radius:999px; padding:9px 18px; font-weight:600; white-space:nowrap; } figcaption button:hover { border-color:var(--ink); }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      font-size: 15px;
-      line-height: 1.7;
-    }
+section { padding:clamp(64px,9vw,112px) 0 0; }
+.head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px 30px; margin-bottom:34px; } .head > a { font-weight:600; color:var(--blue); }
+.filter { display:flex; flex-wrap:wrap; gap:6px; } .filter button { border:1px solid var(--line); background:none; border-radius:999px; padding:9px 17px; font-weight:500; color:var(--soft); } .filter button:hover { border-color:var(--ink); color:var(--ink); } .filter button[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
+.projects-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:48px 30px; }
+.work { grid-column:span 2; display:flex; flex-direction:column; min-width:0; } .work[hidden] { display:none; }
+.cover { display:block; overflow:hidden; border-radius:12px; background:var(--mist); border:1px solid var(--line); aspect-ratio:16/9; } .cover img { width:100%; height:100%; object-fit:cover; transition:transform .5s cubic-bezier(.2,.7,.2,1); } .work:hover .cover img { transform:scale(1.03); }
+.say { padding-top:18px; display:flex; flex-direction:column; flex:1; } .card-name { font-size:1.32rem; font-weight:700; } .card-name a { text-decoration:none; } .card-name a:hover { color:var(--blue); } .card-desc { margin-top:9px; color:#3c4a65; font-size:1rem; line-height:1.55; }
+.tags { display:flex; flex-wrap:wrap; gap:4px 14px; margin:13px 0 15px; font-size:.86rem; color:var(--soft); }
+.links { display:flex; flex-wrap:wrap; gap:6px 15px; font-size:.96rem; align-items:center; margin-top:auto; font-weight:600; } .links a { padding:7px 0; text-underline-offset:4px; text-decoration-color:#a9b6d6; } .links a:hover { color:var(--blue); text-decoration-color:currentColor; } .links .go { background:var(--blue); color:#fff; text-decoration:none; border-radius:999px; padding:8px 16px; } .links .go:hover { background:var(--ink); color:#fff; }
+@media (min-width:861px) { .work.first { grid-column:1/-1; display:grid; grid-template-columns:1.45fr 1fr; gap:44px; align-items:center; } .first .say { padding:0; } .first .card-name { font-size:clamp(1.9rem,3.2vw,2.6rem); line-height:1.05; } .first .card-desc { font-size:1.12rem; margin-top:16px; } .first .links { margin-top:6px; } }
 
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    /* ── Layout ───────────────────────────────────────────── */
-    .container {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    section { padding: 72px 0; }
-    section + section { border-top: 1px solid var(--border); }
-
-    /* ── Nav ──────────────────────────────────────────────── */
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(13, 17, 23, 0.92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-inner {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 0 24px;
-      height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .nav-brand {
-      font-family: var(--mono);
-      font-size: 13px;
-      color: var(--accent);
-      letter-spacing: 0.5px;
-    }
-    .nav-links {
-      display: flex;
-      gap: 28px;
-      list-style: none;
-    }
-    .nav-links a {
-      font-size: 13px;
-      color: var(--muted);
-      transition: color 0.15s;
-    }
-    .nav-links a:hover { color: var(--text); text-decoration: none; }
-
-    /* ── Hero ─────────────────────────────────────────────── */
-    #hero {
-      padding: 96px 0 72px;
-      border-top: none;
-    }
-    .hero-eyebrow {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--accent2);
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      margin-bottom: 16px;
-    }
-    .hero-name {
-      font-size: clamp(32px, 5vw, 48px);
-      font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: -0.5px;
-      color: var(--text);
-      margin-bottom: 12px;
-    }
-    .hero-titles {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 24px;
-    }
-    .pill {
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 3px 10px;
-      border-radius: 20px;
-      letter-spacing: 0.3px;
-    }
-    .pill-blue  { background: rgba(88,166,255,0.12); color: var(--accent);  border: 1px solid rgba(88,166,255,0.25); }
-    .pill-green { background: rgba(63,185,80,0.12);  color: var(--accent2); border: 1px solid rgba(63,185,80,0.25); }
-    .pill-gold  { background: rgba(210,153,34,0.12); color: var(--warn);    border: 1px solid rgba(210,153,34,0.25); }
-
-    .hero-desc {
-      font-size: 16px;
-      color: var(--muted);
-      max-width: 620px;
-      margin-bottom: 32px;
-      line-height: 1.75;
-    }
-    .hero-desc strong { color: var(--text); font-weight: 600; }
-
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 18px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s;
-      border: none;
-    }
-    .btn:hover { opacity: 0.85; text-decoration: none; }
-    .btn-primary  { background: var(--accent);  color: #0d1117; }
-    .btn-outline  { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .btn-outline:hover { border-color: var(--muted); }
-
-    /* ── Section titles ───────────────────────────────────── */
-    .section-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 36px;
-    }
-    .section-label {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-    }
-    .section-line {
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    /* ── Project cards ────────────────────────────────────── */
-    .projects-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 600px) { .projects-grid { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 20px 22px;
-      transition: border-color 0.15s, transform 0.15s;
-      display: flex;
-      flex-direction: column;
-    }
-    .card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-    .card.featured {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 16px;
-      align-items: start;
-    }
-    .card-top {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .card-icon { font-size: 18px; }
-    .card-name {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .card-name a { color: inherit; }
-    .card-name a:hover { color: var(--accent); text-decoration: none; }
-    .card-desc {
-      font-size: 13px;
-      color: var(--muted);
-      flex: 1;
-      line-height: 1.6;
-    }
-    .card-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 14px;
-    }
-    .tag {
-      font-family: var(--mono);
-      font-size: 10px;
-      padding: 2px 8px;
-      border-radius: 4px;
-      background: var(--bg3);
-      color: var(--muted);
-      border: 1px solid var(--border);
-    }
-    .card-status {
-      font-family: var(--mono);
-      font-size: 10px;
-      padding: 2px 8px;
-      border-radius: 4px;
-    }
-    .status-live    { background: rgba(63,185,80,0.12);  color: var(--accent2); border: 1px solid rgba(63,185,80,0.3); }
-    .status-wip     { background: rgba(210,153,34,0.12); color: var(--warn);    border: 1px solid rgba(210,153,34,0.3); }
-    .status-planned { background: var(--bg3);            color: var(--muted);   border: 1px solid var(--border); }
-
-    .card-verdict {
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 12px 14px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      line-height: 1.7;
-      min-width: 220px;
-      align-self: start;
-    }
-    .cv-label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
-    .cv-row { display: flex; justify-content: space-between; gap: 12px; }
-    .cv-key { color: var(--muted); }
-    .cv-val-red  { color: #f85149; }
-    .cv-val-grn  { color: var(--accent2); }
-    .cv-val-yel  { color: var(--warn); }
-
-    /* ── About ────────────────────────────────────────────── */
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 32px;
-    }
-    @media (max-width: 600px) { .about-grid { grid-template-columns: 1fr; } }
-
-    .about-bio { font-size: 14px; color: var(--muted); line-height: 1.8; }
-    .about-bio strong { color: var(--text); }
-    .about-bio p + p { margin-top: 14px; }
-
-    .about-stack h3 {
-      font-size: 12px;
-      font-family: var(--mono);
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 12px;
-    }
-    .stack-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .stack-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .stack-bar-bg {
-      flex: 1;
-      height: 4px;
-      background: var(--bg3);
-      border-radius: 2px;
-      overflow: hidden;
-    }
-    .stack-bar-fill {
-      height: 100%;
-      border-radius: 2px;
-      background: var(--accent);
-    }
-    .stack-label { width: 120px; font-size: 12px; }
-
-    /* ── Contact / Footer ─────────────────────────────────── */
-    #contact { padding-bottom: 48px; }
-    .contact-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .contact-link {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 13px;
-      color: var(--muted);
-      padding: 8px 14px;
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      transition: border-color 0.15s, color 0.15s;
-    }
-    .contact-link:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      text-decoration: none;
-    }
-    .contact-icon { font-size: 15px; }
-
-    .disclaimer {
-      max-width: 1080px;
-      margin: 20px auto 0;
-      padding: 13px 16px;
-      background: rgba(210, 153, 34, 0.10);
-      border: 1px solid rgba(210, 153, 34, 0.35);
-      border-left: 4px solid var(--warn);
-      border-radius: 6px;
-      font-size: 12px;
-      line-height: 1.65;
-      color: var(--text);
-    }
-    .disclaimer strong {
-      color: var(--warn);
-      font-weight: 700;
-    }
-    .disclaimer-end {
-      margin-top: 10px;
-      margin-bottom: 24px;
-    }
-
-
-
-    .announce { background:rgba(88,166,255,0.10); border-bottom:1px solid rgba(88,166,255,0.25); text-align:center; padding:8px 16px; font-size:13px; }
-    .announce a { color:var(--text); } .announce strong { color:var(--accent2); font-family:var(--mono); font-size:11px; letter-spacing:1px; margin-right:8px; }
-    /* ── Featured project ─────────────────────────────────── */
-    .feature { display:grid; grid-template-columns:1.05fr 1fr; gap:24px; align-items:center; background:var(--bg2); border:1px solid var(--accent); border-radius:10px; padding:22px; }
-    @media (max-width: 700px) { .feature { grid-template-columns:1fr; } }
-    .feature-thumb { display:block; border:1px solid var(--border); border-radius:8px; overflow:hidden; position:relative; }
-    .feature-thumb img { width:100%; display:block; }
-    .feature-thumb .play { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(13,17,23,.35); font-size:44px; color:#fff; }
-    .feature-title { font-size:22px; font-weight:700; margin:4px 0 8px; }
-    .feature-desc { font-size:13.5px; color:var(--muted); line-height:1.65; }
-    .feature-desc strong { color:var(--text); }
-    .feature .card-tags { margin-top:12px; }
-    .feature-links { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
-    .feature-links a { font-size:11.5px; font-family:var(--mono); padding:4px 11px; border-radius:4px; text-decoration:none; border:1px solid var(--border); color:var(--muted); }
-    .feature-links a.go { color:var(--accent2); border-color:rgba(63,185,80,.3); }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 20px 24px;
-      text-align: center;
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-    }
-  </style>
+#videos { margin-top:clamp(72px,9vw,112px); padding-bottom:clamp(64px,8vw,100px); background:var(--ink); color:#fff; } #videos .head > a { color:#b9c6ff; }
+.films { display:grid; grid-template-columns:repeat(3,1fr); gap:32px 26px; } .film { text-decoration:none; font-weight:600; line-height:1.35; } .film img { border-radius:10px; aspect-ratio:16/9; object-fit:cover; width:100%; height:auto; background:#1c2742; transition:opacity .2s; } .film:hover img { opacity:.82; } .film span { display:block; margin-top:13px; }
+.two { display:grid; grid-template-columns:1.4fr 1fr; gap:60px; } .two p { margin-top:20px; font-size:1.1rem; color:#33415c; max-width:58ch; } .two h3 { font-size:1.15rem; margin:10px 0 14px; } .two ul { list-style:none; padding:0; } .two li { padding:10px 0; border-top:1px solid var(--line); }
+.contact { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-top:28px; } .contact a { border:1px solid var(--line); border-radius:12px; padding:18px 20px; text-decoration:none; min-width:0; } .contact a:hover { border-color:var(--blue); } .contact b { display:block; font-size:1.1rem; } .contact span { color:var(--soft); font-size:.92rem; overflow-wrap:anywhere; }
+footer { margin-top:clamp(64px,9vw,112px); background:var(--mist); padding:30px 0 40px; color:#44516c; font-size:.9rem; } footer p { max-width:100ch; }
+@media (max-width:860px) { .work { grid-column:span 3; } .films { grid-template-columns:repeat(2,1fr); } .two { grid-template-columns:1fr; gap:36px; } }
+@media (max-width:600px) { .wide { padding-left:20px; padding-right:20px; } .work { grid-column:1/-1; } nav .wide { flex-wrap:wrap; gap:0 12px; padding-top:8px; } nav div div { margin-left:-12px; } figure { margin-top:0; } figcaption { align-items:flex-start; } }
+@media (max-width:460px) { .films { grid-template-columns:1fr; } }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } * { transition:none !important; } }
+</style>
 </head>
 <body>
+<a class="skip" href="#projects">Skip to the work</a>
+<div class="note"><div class="wide">Academic and personal projects only. Not investment advice, and not the views of my employer. <a href="#disclaimer">Read the disclaimer</a></div></div>
+<nav aria-label="Main"><div class="wide"><a class="me" href="#top">Sabyasachi Chowdhury</a><div><a href="#projects">Work</a><a href="#videos">Videos</a><a href="#about">About</a><a href="#contact">Contact</a></div></div></nav>
 
-<!-- ── Nav ───────────────────────────────────────────────── -->
-<nav>
-  <div class="nav-inner">
-    <span class="nav-brand">~/sabya-chow</span>
-    <ul class="nav-links">
-      <li><a href="#featured">Featured</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#about">About</a></li>
-      <li><a href="#contact">Contact</a></li>
-      <li><a href="https://github.com/sabya-chow" target="_blank">GitHub ↗</a></li>
-    </ul>
-  </div>
-</nav>
-
-<div class="announce"><strong>NEW</strong><a href="#featured">Visual Study Atlas: open-source Claude Code skill that turns books into offline study atlases · watch the 8.5-min walkthrough →</a></div>
-
-<div class="disclaimer">
-  <strong>Academic project disclaimer:</strong>
-  This website and the projects linked here are academic and personal learning projects only.
-  They are not investment advice, trading advice, or any recommendation to buy, sell, or hold
-  securities or financial instruments. Views expressed are strictly personal and are not to be
-  construed as the views, policy, endorsement, or advice of my organization or employer.
-</div>
-
-<!-- ── Hero ──────────────────────────────────────────────── -->
-<section id="hero">
-  <div class="container">
-    <div class="hero-eyebrow">// banking · risk · forecasting · open source</div>
-    <h1 class="hero-name">Sabyasachi Chowdhury</h1>
-
-    <div class="hero-titles">
-      <span class="pill pill-blue">MS Applied Data Science · UChicago</span>
-      <span class="pill pill-gold">Bayesian Methods · Financial Risk · ML</span>
-    </div>
-
-    <p class="hero-desc">
-      I am a <strong>banker and data scientist by passion</strong>, building AI-driven
-      decision-support systems for financial supervision, macro-financial risk, and
-      probabilistic forecasting. My work combines Bayesian methods, machine learning,
-      causal inference, and stochastic modeling to support decisions under uncertainty.
-      I build in the open: a causal-diagnostics workbench for trading ideas, probabilistic
-      market dashboards, and <a href="visual-study-atlas/"><strong>Visual Study Atlas</strong></a>,
-      an open-source Claude Code skill that turns books into offline study atlases.
-    </p>
-
-    <div class="cta-row">
-      <a href="#featured" class="btn btn-primary">★ Featured: Visual Study Atlas</a>
-      <a href="#projects" class="btn btn-outline">↓ View Projects</a>
-      <a href="mailto:sabyachow@gmail.com" class="btn btn-outline">✉ Get in touch</a>
-      <a href="https://github.com/sabya-chow" class="btn btn-outline" target="_blank">⌥ GitHub</a>
-    </div>
-
-  </div>
-</section>
-
-<!-- ── Featured ───────────────────────────────────────────── -->
-<section id="featured">
-  <div class="container">
-    <div class="section-header">
-      <span class="section-label">★ Featured project</span>
-      <div class="section-line"></div>
-    </div>
-    <div class="feature">
-      <a class="feature-thumb" href="visual-study-atlas/" aria-label="Open the Visual Study Atlas project page">
-        <img src="https://i.ytimg.com/vi/OQDGLh198Qs/maxresdefault.jpg" alt="Visual Study Atlas: from book to atlas" loading="lazy" />
-        <span class="play">▶</span>
-      </a>
-      <div>
-        <div class="card-top"><span class="card-icon">🗺️</span><span class="card-status status-live">● open source</span></div>
-        <div class="feature-title"><a href="visual-study-atlas/" style="color:inherit">Visual Study Atlas</a></div>
-        <p class="feature-desc">
-          A <strong>Claude Code skill</strong> that turns a book, paper, transcript or repository into an
-          offline, diagram-first study atlas: hand-built diagrams, a coverage checklist per section,
-          <strong>scored quizzes</strong>, Anki flashcards, a mind map, and an ask box that runs on a
-          <strong>local model</strong> and cites the page of your own source. It starts with a pilot and a
-          questionnaire, so you steer before the full build. Includes an 8.5-minute install-to-use walkthrough.
-        </p>
-        <div class="card-tags">
-          <span class="tag">Claude Code</span><span class="tag">Ollama</span><span class="tag">Local-first</span>
-          <span class="tag">Quizzes</span><span class="tag">Anki</span><span class="tag">MIT</span>
-        </div>
-        <div class="feature-links">
-          <a class="go" href="visual-study-atlas/">▶ Project page &amp; video</a>
-          <a href="visual-study-atlas/demo/index.html">Live demo atlas</a>
-          <a href="https://github.com/sabya-chow/visual-study-atlas" target="_blank" rel="noopener noreferrer">⌥ GitHub</a>
-          <a href="https://youtu.be/OQDGLh198Qs" target="_blank" rel="noopener noreferrer">▷ YouTube</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="featured2">
-  <div class="container">
-    <div class="feature">
-      <a class="feature-thumb" href="picture-says-a-thousand-words/" aria-label="Open the Picture Says a Thousand Words project page">
-        <img src="picture-says-a-thousand-words/img/tab1-animation.png" alt="Picture Says a Thousand Words: one question, six tabs" loading="lazy" />
-        <span class="play">▶</span>
-      </a>
-      <div>
-        <div class="card-top"><span class="card-icon">🖼️</span><span class="card-status status-live">● open source</span></div>
-        <div class="feature-title"><a href="picture-says-a-thousand-words/" style="color:inherit">Picture Says a Thousand Words</a></div>
-        <p class="feature-desc">
-          A <strong>Claude Code skill</strong> that turns one question into <strong>one offline tabbed page</strong>:
-          animation, interactive micro-app, diagram, clickable flow map, a first-principles derivation and a short recap,
-          with typeset maths and an optional <strong>local tutor chat</strong>. Built from the ladder of formats in a
-          public post by Andrej Karpathy (independent project, not affiliated).
-        </p>
-        <div class="card-tags">
-          <span class="tag">Claude Code</span><span class="tag">KaTeX</span><span class="tag">Interactive</span><span class="tag">Offline</span><span class="tag">MIT</span>
-        </div>
-        <div class="feature-links">
-          <a class="go" href="picture-says-a-thousand-words/">▶ Project page &amp; video</a>
-          <a href="picture-says-a-thousand-words/demo/index.html">Live demo page</a>
-          <a href="https://github.com/sabya-chow/picture-says-a-thousand-words" target="_blank" rel="noopener noreferrer">⌥ GitHub</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<header id="top">
+  <div class="wide hello"><h1>Models that explain uncertainty.</h1><p>I am Sabyasachi Chowdhury, a banker and data scientist. I build AI systems that support decisions in financial supervision, macro-financial risk and probabilistic forecasting.</p></div>
+  <figure><canvas id="fan" role="img" aria-label="One line of history that opens into a fan of possible futures"></canvas>
+    <figcaption class="wide"><span>One past, many possible futures. An illustration, not a forecast.</span><button type="button" id="again">Draw another</button></figcaption></figure>
+</header>
 
 <!-- ── Projects ───────────────────────────────────────────── -->
-<section id="projects">
-  <div class="container">
-    <div class="section-header">
-      <span class="section-label">AI Systems for Risk &amp; Forecasting</span>
-      <div class="section-line"></div>
-    </div>
-
-    <div class="projects-grid">
-
-      <!-- Causal Strategy Harness -->
-      <div class="card featured">
-        <div>
-          <div class="card-top">
-            <span class="card-icon">🧭</span>
-            <span class="card-name">
-              <a href="https://causal-strategy-harness.streamlit.app" target="_blank" rel="noopener noreferrer">Causal Strategy Harness ↗</a>
-            </span>
-            <span class="card-status status-live">● live</span>
-          </div>
-          <p class="card-desc">
-            An interactive research workbench that turns a plain-English trading idea into an
-            assumption-aware causal diagnostic. Users choose the asset, period, confounders,
-            estimators, and robustness settings; the app then compares the naive backtest with
-            DAG-adjusted estimates, placebo tests, horizon sensitivity, and heterogeneous effects.
-            The final output is a readable evidence report designed to separate a plausible signal
-            from market-regime correlation—without presenting observational evidence as guaranteed alpha.
-          </p>
-          <div class="card-tags">
-            <span class="tag">Streamlit</span>
-            <span class="tag">DoWhy</span>
-            <span class="tag">EconML</span>
-            <span class="tag">Double ML</span>
-            <span class="tag">Causal Forest</span>
-            <span class="tag">DAG</span>
-            <span class="tag">LLM-assisted</span>
-            <span class="tag">yfinance</span>
-          </div>
-          <div style="margin-top:12px;">
-            <a href="https://causal-strategy-harness.streamlit.app" target="_blank" rel="noopener noreferrer" style="font-size:11px; font-family:var(--mono); color:var(--accent2); border:1px solid rgba(63,185,80,0.3); padding:3px 10px; border-radius:4px; text-decoration:none;">▶ Open live app</a>
-            <a href="https://github.com/sabya-chow/causal-strategy-harness" target="_blank" rel="noopener noreferrer" style="font-size:11px; font-family:var(--mono); color:var(--muted); border:1px solid var(--border); padding:3px 10px; border-radius:4px; text-decoration:none; margin-left:8px;">⌥ GitHub</a>
-          </div>
-        </div>
-        <div class="card-verdict">
-          <div class="cv-label">Research workflow</div>
-          <div class="cv-row"><span class="cv-key">Input</span><span class="cv-val-yel">Strategy claim</span></div>
-          <div class="cv-row"><span class="cv-key">Baseline</span><span class="cv-val-red">Naive backtest</span></div>
-          <div class="cv-row"><span class="cv-key">Adjustment</span><span class="cv-val-grn">Causal battery</span></div>
-          <div class="cv-row"><span class="cv-key">Stress tests</span><span class="cv-val-grn">Placebo + horizons</span></div>
-          <div class="cv-row"><span class="cv-key">Output</span><span class="cv-val-yel">Provisional verdict</span></div>
-        </div>
-      </div>
-
-      <!-- Macro Dashboard -->
-      <div class="card">
-        <div class="card-top">
-          <span class="card-icon">📊</span>
-          <span class="card-name">
-            <a href="https://macrodashboard-83bdypwtmvpkuxppl5xlza.streamlit.app/" target="_blank">Macro Market Intelligence Dashboard ↗</a>
-          </span>
-          <span class="card-status status-live">● live</span>
-        </div>
-        <p class="card-desc">
-          AI-powered macroeconomic forecasting and market-risk platform centered on a
-          probabilistic Forecast Lab. It combines Monte Carlo simulation, Markov regime
-          detection, historical analogue matching, and Bayesian reasoning to estimate a
-          range of future scenarios rather than one fixed prediction, with supporting
-          macro monitoring, cross-asset risk analytics, and news intelligence.
-        </p>
-        <div class="card-tags">
-          <span class="tag">Streamlit</span>
-          <span class="tag">FRED API</span>
-          <span class="tag">Kraken</span>
-          <span class="tag">Polymarket</span>
-          <span class="tag">Macro Regime</span>
-          <span class="tag">Yield Curve</span>
-          <span class="tag">27 assets</span>
-        </div>
-        <div style="margin-top:12px;">
-          <a href="https://macrodashboard-83bdypwtmvpkuxppl5xlza.streamlit.app/" target="_blank" style="font-size:11px; font-family:var(--mono); color:var(--accent2); border:1px solid rgba(63,185,80,0.3); padding:3px 10px; border-radius:4px; text-decoration:none;">▶ Open live app</a>
-          <a href="https://github.com/sabya-chow/macro_dashboard" target="_blank" style="font-size:11px; font-family:var(--mono); color:var(--muted); border:1px solid var(--border); padding:3px 10px; border-radius:4px; text-decoration:none; margin-left:8px;">⌥ GitHub</a>
-        </div>
-      </div>
-
-      <!-- India Market Terminal -->
-      <div class="card">
-        <div class="card-top">
-          <span class="card-icon">📈</span>
-          <span class="card-name">
-            <a href="https://sabya-chow-india-market-terminal-app-r0fnkt.streamlit.app/" target="_blank">India Market Terminal ↗</a>
-          </span>
-          <span class="card-status status-live">● live</span>
-        </div>
-        <p class="card-desc">
-          Probabilistic forecasting platform for Indian financial markets built around a
-          Forecast Lab that estimates future scenarios using Monte Carlo simulation,
-          Markov regime models, and historical analogue analysis. It complements this
-          with Nifty 500 market breadth, liquidity, volatility, and systemic-risk monitoring.
-        </p>
-        <div class="card-tags">
-          <span class="tag">Streamlit</span>
-          <span class="tag">India Markets</span>
-          <span class="tag">Nifty 500</span>
-          <span class="tag">yfinance</span>
-          <span class="tag">Market Regime</span>
-          <span class="tag">Screener</span>
-          <span class="tag">Risk Monitor</span>
-        </div>
-        <div style="margin-top:12px;">
-          <a href="https://sabya-chow-india-market-terminal-app-r0fnkt.streamlit.app/" target="_blank" style="font-size:11px; font-family:var(--mono); color:var(--accent2); border:1px solid rgba(63,185,80,0.3); padding:3px 10px; border-radius:4px; text-decoration:none;">▶ Open live app</a>
-          <a href="https://github.com/sabya-chow/india-market-terminal" target="_blank" style="font-size:11px; font-family:var(--mono); color:var(--muted); border:1px solid var(--border); padding:3px 10px; border-radius:4px; text-decoration:none; margin-left:8px;">⌥ GitHub</a>
-        </div>
-      </div>
-
-      <!-- Prostate PI-RADS VAE -->
-      <div class="card">
-        <div class="card-top">
-          <span class="card-icon">🧬</span>
-          <span class="card-name">
-            <a href="https://huggingface.co/spaces/sabyachow/prostate-pirads-vae" target="_blank">Prostate MRI PI-RADS Predictor ↗</a>
-          </span>
-          <span class="card-status status-live">● live</span>
-        </div>
-        <p class="card-desc">
-          Physics-informed deep learning framework for prostate-cancer risk stratification
-          from MRI. A Variational Autoencoder learns clinically meaningful latent features
-          while jointly reconstructing medical images and predicting PI-RADS scores,
-          improving robustness and interpretability. Built at Uncommon Hacks 2026 and
-          deployed on Hugging Face Spaces.
-        </p>
-        <div class="card-tags">
-          <span class="tag">VAE</span>
-          <span class="tag">PyTorch</span>
-          <span class="tag">Medical AI</span>
-          <span class="tag">Gradio</span>
-          <span class="tag">HuggingFace</span>
-          <span class="tag">NYU fastMRI</span>
-          <span class="tag">Hackathon 🏆</span>
-        </div>
-        <div style="margin-top:12px;">
-          <a href="https://huggingface.co/spaces/sabyachow/prostate-pirads-vae" target="_blank" style="font-size:11px; font-family:var(--mono); color:var(--accent2); border:1px solid rgba(63,185,80,0.3); padding:3px 10px; border-radius:4px; text-decoration:none;">▶ Open live app</a>
-          <a href="https://youtu.be/KXggjb2rBts" target="_blank" style="font-size:11px; font-family:var(--mono); color:var(--warn); border:1px solid rgba(210,153,34,0.3); padding:3px 10px; border-radius:4px; text-decoration:none; margin-left:8px;">▷ Demo video</a>
-          <a href="https://github.com/sabya-chow/prostate-pirads-vae" target="_blank" style="font-size:11px; font-family:var(--mono); color:var(--muted); border:1px solid var(--border); padding:3px 10px; border-radius:4px; text-decoration:none; margin-left:8px;">⌥ GitHub</a>
-        </div>
-      </div>
-
-    </div>
+<section id="projects"><div class="wide">
+  <div class="head"><h2>Work</h2><div class="filter" role="group" aria-label="Show projects about"><button type="button" data-show="" aria-pressed="true">Everything</button><button type="button" data-show="risk">Markets and risk</button><button type="button" data-show="medical">Medical AI</button><button type="button" data-show="learning">Learning tools</button></div></div>
+  <div class="projects-grid">
+<!-- studio:start (made by My Content Library, edits between these lines are replaced) -->
+<!-- studio:card visual-study-atlas -->
+<article class="work" data-theme="learning" id="project-visual-study-atlas">
+  <a class="cover" href="visual-study-atlas/demo/index.html" tabindex="-1" aria-hidden="true"><img src="library/visual-study-atlas.jpg" alt="" width="1200" height="675"></a>
+  <div class="say"><h3 class="card-name"><a href="visual-study-atlas/demo/index.html">Visual Study Atlas</a></h3>
+  <p class="card-desc">Turns a book, paper or transcript into an offline study atlas: diagrams, scored quizzes, flashcards, a mind map, and an ask box that runs on a local model and cites the page.</p>
+  <p class="tags"><span class="tag">Claude Code</span><span class="tag">Ollama</span><span class="tag">Local-first</span></p>
+  <p class="links"><a class="go" href="visual-study-atlas/demo/index.html">Open the demo</a>
+  <a href="visual-study-atlas/">About it</a>
+  <a href="https://github.com/sabya-chow/visual-study-atlas" target="_blank" rel="noopener">Code</a>
+  <a href="https://youtu.be/OQDGLh198Qs" target="_blank" rel="noopener">Watch</a></p></div>
+</article>
+<!-- studio:card-end visual-study-atlas -->
+<!-- studio:card PIVA-prostate-MRI -->
+<article class="work" data-theme="medical" id="project-PIVA-prostate-MRI">
+  <a class="cover" href="https://piva-prostate-mrigit-zqwstmadjhab8u5cbhkqnp.streamlit.app" tabindex="-1" aria-hidden="true" target="_blank" rel="noopener"><img src="library/PIVA-prostate-MRI.jpg" alt="" width="1200" height="675" loading="lazy"></a>
+  <div class="say"><h3 class="card-name"><a href="https://piva-prostate-mrigit-zqwstmadjhab8u5cbhkqnp.streamlit.app" target="_blank" rel="noopener">PIVA</a></h3>
+  <p class="card-desc">A physics-informed autoencoder that reads prostate MRI signals and returns a range for each tissue value, not one number. University of Chicago capstone, built with Aaron Garay. Not a medical device.</p>
+  <p class="tags"><span class="tag">PyTorch</span><span class="tag">Uncertainty</span><span class="tag">Medical imaging</span></p>
+  <p class="links"><a class="go" href="https://piva-prostate-mrigit-zqwstmadjhab8u5cbhkqnp.streamlit.app" target="_blank" rel="noopener">Open the app</a>
+  <a href="https://github.com/sabya-chow/PIVA-prostate-MRI" target="_blank" rel="noopener">Code</a>
+  <a href="https://youtu.be/yGSaXnhFMUs" target="_blank" rel="noopener">Watch</a></p></div>
+</article>
+<!-- studio:card-end PIVA-prostate-MRI -->
+<!-- studio:card causal-strategy-harness -->
+<article class="work" data-theme="risk" id="project-causal-strategy-harness">
+  <a class="cover" href="https://causal-strategy-harness.streamlit.app" tabindex="-1" aria-hidden="true" target="_blank" rel="noopener"><img src="library/causal-strategy-harness.svg" alt="" width="1200" height="675" loading="lazy"></a>
+  <div class="say"><h3 class="card-name"><a href="https://causal-strategy-harness.streamlit.app" target="_blank" rel="noopener">Causal Strategy Harness</a></h3>
+  <p class="card-desc">Takes a trading idea in plain English and tests whether the signal is causal, or only market-regime correlation.</p>
+  <p class="tags"><span class="tag">DoWhy</span><span class="tag">EconML</span><span class="tag">Double ML</span></p>
+  <p class="links"><a class="go" href="https://causal-strategy-harness.streamlit.app" target="_blank" rel="noopener">Open the app</a>
+  <a href="https://github.com/sabya-chow/causal-strategy-harness" target="_blank" rel="noopener">Code</a></p></div>
+</article>
+<!-- studio:card-end causal-strategy-harness -->
+<!-- studio:card macro_dashboard -->
+<article class="work" data-theme="risk" id="project-macro_dashboard">
+  <a class="cover" href="https://macrodashboard-83bdypwtmvpkuxppl5xlza.streamlit.app/" tabindex="-1" aria-hidden="true" target="_blank" rel="noopener"><img src="library/macro_dashboard.jpg" alt="" width="1200" height="675" loading="lazy"></a>
+  <div class="say"><h3 class="card-name"><a href="https://macrodashboard-83bdypwtmvpkuxppl5xlza.streamlit.app/" target="_blank" rel="noopener">Macro Market Intelligence</a></h3>
+  <p class="card-desc">Forecasts a range of market scenarios with Monte Carlo simulation, Markov regimes and historical analogues.</p>
+  <p class="tags"><span class="tag">FRED</span><span class="tag">Markov regimes</span><span class="tag">27 assets</span></p>
+  <p class="links"><a class="go" href="https://macrodashboard-83bdypwtmvpkuxppl5xlza.streamlit.app/" target="_blank" rel="noopener">Open the app</a>
+  <a href="https://github.com/sabya-chow/macro_dashboard" target="_blank" rel="noopener">Code</a>
+  <a href="https://youtu.be/qqr0cenhEXo" target="_blank" rel="noopener">Watch</a></p></div>
+</article>
+<!-- studio:card-end macro_dashboard -->
+<!-- studio:card india-market-terminal -->
+<article class="work" data-theme="risk" id="project-india-market-terminal">
+  <a class="cover" href="https://sabya-chow-india-market-terminal-app-r0fnkt.streamlit.app/" tabindex="-1" aria-hidden="true" target="_blank" rel="noopener"><img src="library/india-market-terminal.jpg" alt="" width="1200" height="675" loading="lazy"></a>
+  <div class="say"><h3 class="card-name"><a href="https://sabya-chow-india-market-terminal-app-r0fnkt.streamlit.app/" target="_blank" rel="noopener">India Market Terminal</a></h3>
+  <p class="card-desc">Scenarios for Indian markets, with Nifty 500 breadth, liquidity, volatility and systemic-risk monitoring.</p>
+  <p class="tags"><span class="tag">Nifty 500</span><span class="tag">Screener</span><span class="tag">Risk monitor</span></p>
+  <p class="links"><a class="go" href="https://sabya-chow-india-market-terminal-app-r0fnkt.streamlit.app/" target="_blank" rel="noopener">Open the app</a>
+  <a href="https://github.com/sabya-chow/india-market-terminal" target="_blank" rel="noopener">Code</a></p></div>
+</article>
+<!-- studio:card-end india-market-terminal -->
+<!-- studio:card picture-says-a-thousand-words -->
+<article class="work" data-theme="learning" id="project-picture-says-a-thousand-words">
+  <a class="cover" href="picture-says-a-thousand-words/demo/index.html" tabindex="-1" aria-hidden="true"><img src="library/picture-says-a-thousand-words.jpg" alt="" width="1200" height="675" loading="lazy"></a>
+  <div class="say"><h3 class="card-name"><a href="picture-says-a-thousand-words/demo/index.html">Picture Says a Thousand Words</a></h3>
+  <p class="card-desc">One question in, one offline page out: animation, small app, diagram, flow map, derivation and recap.</p>
+  <p class="tags"><span class="tag">Claude Code</span><span class="tag">KaTeX</span><span class="tag">Offline</span></p>
+  <p class="links"><a class="go" href="picture-says-a-thousand-words/demo/index.html">Open the demo</a>
+  <a href="picture-says-a-thousand-words/">About it</a>
+  <a href="https://github.com/sabya-chow/picture-says-a-thousand-words" target="_blank" rel="noopener">Code</a>
+  <a href="https://youtu.be/5WYgkvJOutk" target="_blank" rel="noopener">Watch</a></p></div>
+</article>
+<!-- studio:card-end picture-says-a-thousand-words -->
+<!-- studio:card prostate-pirads-vae -->
+<article class="work" data-theme="medical" id="project-prostate-pirads-vae">
+  <a class="cover" href="https://huggingface.co/spaces/sabyachow/prostate-pirads-vae" tabindex="-1" aria-hidden="true" target="_blank" rel="noopener"><img src="library/prostate-pirads-vae.svg" alt="" width="1200" height="675" loading="lazy"></a>
+  <div class="say"><h3 class="card-name"><a href="https://huggingface.co/spaces/sabyachow/prostate-pirads-vae" target="_blank" rel="noopener">Prostate MRI PI-RADS Predictor</a></h3>
+  <p class="card-desc">Rebuilds MRI images and predicts their PI-RADS score in one model. Built at Uncommon Hacks 2026.</p>
+  <p class="tags"><span class="tag">VAE</span><span class="tag">PyTorch</span><span class="tag">NYU fastMRI</span></p>
+  <p class="links"><a class="go" href="https://huggingface.co/spaces/sabyachow/prostate-pirads-vae" target="_blank" rel="noopener">Open the app</a>
+  <a href="https://github.com/sabya-chow/prostate-pirads-vae" target="_blank" rel="noopener">Code</a>
+  <a href="https://youtu.be/KXggjb2rBts" target="_blank" rel="noopener">Watch</a></p></div>
+</article>
+<!-- studio:card-end prostate-pirads-vae -->
+<!-- studio:end -->
   </div>
-</section>
+</div></section>
 
-<!-- ── About ──────────────────────────────────────────────── -->
-<section id="about">
-  <div class="container">
-    <div class="section-header">
-      <span class="section-label">About</span>
-      <div class="section-line"></div>
-    </div>
-
-    <div class="about-grid">
-      <div class="about-bio">
-        <p>
-          I am a banker and currently
-          pursuing an <strong>MS in Applied Data Science at the University of Chicago</strong>.
-          My work sits at the intersection of Bayesian statistics, machine learning,
-          causal inference, and macro-financial risk.
-        </p>
-        <p>
-          I approach problems through a <strong>probabilistic and Bayesian lens</strong>,
-          building models that explain uncertainty and support supervisory, policy, and
-          risk-management decisions rather than simply producing point predictions.
-        </p>
-        <p>
-          Most of the projects here are open source on GitHub, from causal-inference tooling and
-          market-risk dashboards to learning tools such as Visual Study Atlas. My broader interests include stress testing, early-warning systems, time-series
-          forecasting, reinforcement learning, and financial NLP.
-        </p>
-      </div>
-
-      <div class="about-stack">
-        <h3>// stack</h3>
-        <ul class="stack-list">
-          <li class="stack-item">
-            <span class="stack-label">Python / NumPy</span>
-            <div class="stack-bar-bg"><div class="stack-bar-fill" style="width:95%"></div></div>
-          </li>
-          <li class="stack-item">
-            <span class="stack-label">Causal Inference</span>
-            <div class="stack-bar-bg"><div class="stack-bar-fill" style="width:88%"></div></div>
-          </li>
-          <li class="stack-item">
-            <span class="stack-label">ML / EconML</span>
-            <div class="stack-bar-bg"><div class="stack-bar-fill" style="width:85%"></div></div>
-          </li>
-          <li class="stack-item">
-            <span class="stack-label">Time Series</span>
-            <div class="stack-bar-bg"><div class="stack-bar-fill" style="width:82%"></div></div>
-          </li>
-          <li class="stack-item">
-            <span class="stack-label">Bayesian Methods</span>
-            <div class="stack-bar-bg"><div class="stack-bar-fill" style="width:78%"></div></div>
-          </li>
-          <li class="stack-item">
-            <span class="stack-label">Quant Finance</span>
-            <div class="stack-bar-bg"><div class="stack-bar-fill" style="width:75%"></div></div>
-          </li>
-        </ul>
-      </div>
-    </div>
+<section id="videos"><div class="wide">
+  <div class="head"><h2>Videos</h2><a href="https://www.youtube.com/@coffeenscotch703" target="_blank" rel="noopener">All videos on YouTube</a></div>
+  <div class="films">
+<a class="film" href="https://youtu.be/5WYgkvJOutk" target="_blank" rel="noopener"><img src="library/yt-5WYgkvJOutk.jpg" alt="" width="1280" height="720" loading="lazy"><span>Why is 450 out of 500 narrower than 45 out of 50?</span></a>
+<a class="film" href="https://youtu.be/OQDGLh198Qs" target="_blank" rel="noopener"><img src="library/yt-OQDGLh198Qs.jpg" alt="" width="1280" height="720" loading="lazy"><span>From PDF to offline study atlas</span></a>
+<a class="film" href="https://youtu.be/yGSaXnhFMUs" target="_blank" rel="noopener"><img src="library/yt-yGSaXnhFMUs.jpg" alt="" width="1280" height="720" loading="lazy"><span>Physics-informed AI for cancer imaging and diagnosis</span></a>
+<a class="film" href="https://youtu.be/bI8X2WAqIQk" target="_blank" rel="noopener"><img src="library/yt-bI8X2WAqIQk.jpg" alt="" width="1280" height="720" loading="lazy"><span>Demystifying KL divergence</span></a>
+<a class="film" href="https://youtu.be/qqr0cenhEXo" target="_blank" rel="noopener"><img src="library/yt-qqr0cenhEXo.jpg" alt="" width="1280" height="720" loading="lazy"><span>Macro dashboard walkthrough</span></a>
+<a class="film" href="https://youtu.be/QS9u_l6yTnU" target="_blank" rel="noopener"><img src="library/yt-QS9u_l6yTnU.jpg" alt="" width="1280" height="720" loading="lazy"><span>Understanding the mean</span></a>
   </div>
-</section>
+</div></section>
 
-<!-- ── Contact ─────────────────────────────────────────────── -->
-<section id="contact">
-  <div class="container">
-    <div class="section-header">
-      <span class="section-label">Contact</span>
-      <div class="section-line"></div>
-    </div>
-    <div class="contact-links">
-      <a href="mailto:sabyachow@gmail.com" class="contact-link">
-        <span class="contact-icon">✉</span> sabyachow@gmail.com
-      </a>
-      <a href="https://github.com/sabya-chow" target="_blank" class="contact-link">
-        <span class="contact-icon">⌥</span> github.com/sabya-chow
-      </a>
-      <a href="https://www.linkedin.com/in/sabyasachi-chowdhury-11101924" target="_blank" class="contact-link">
-        <span class="contact-icon">in</span> LinkedIn
-      </a>
-    </div>
-  </div>
-</section>
+<section id="about"><div class="wide two">
+  <div><h2>About</h2><p>I am pursuing an MS in Applied Data Science at the University of Chicago. My work sits where Bayesian statistics, machine learning, causal inference and macro-financial risk meet.</p><p>I build models that explain uncertainty and support supervisory, policy and risk decisions, rather than simply producing point predictions. Most of the work here is open source.</p></div>
+  <div><h3>What I work with</h3><ul><li>Bayesian statistics</li><li>Causal inference</li><li>Time-series forecasting</li><li>Stress testing and early warning</li><li>Machine learning with Python</li><li>Reinforcement learning</li><li>Financial NLP</li></ul></div>
+</div></section>
 
-<div class="disclaimer disclaimer-end">
-  <strong>Academic project disclaimer:</strong>
-  This website and the projects linked here are academic and personal learning projects only.
-  They are not investment advice, trading advice, or any recommendation to buy, sell, or hold
-  securities or financial instruments. Views expressed are strictly personal and are not to be
-  construed as the views, policy, endorsement, or advice of my organization or employer.
-</div>
+<section id="contact"><div class="wide"><h2>Get in touch</h2><div class="contact"><a href="mailto:sabyachow@gmail.com"><b>Email</b><span>sabyachow@gmail.com</span></a><a href="https://www.linkedin.com/in/sabyasachi-chowdhury-11101924" target="_blank" rel="noopener"><b>LinkedIn</b><span>linkedin.com/in/sabyasachi-chowdhury-11101924</span></a><a href="https://github.com/sabya-chow" target="_blank" rel="noopener"><b>GitHub</b><span>github.com/sabya-chow</span></a><a href="https://www.youtube.com/@coffeenscotch703" target="_blank" rel="noopener"><b>YouTube</b><span>youtube.com/@coffeenscotch703</span></a></div></div></section>
 
-<!-- ── Footer ─────────────────────────────────────────────── -->
-<footer>
-  <span>Sabyasachi Chowdhury · sabya-chow.github.io · built with zero frontend frameworks</span>
-</footer>
+<footer id="disclaimer"><div class="wide"><p><strong>Academic project disclaimer.</strong> This website and the projects linked here are academic and personal learning projects only. They are not investment advice, trading advice, or any recommendation to buy, sell, or hold securities or financial instruments. Views expressed are strictly personal and are not to be construed as the views, policy, endorsement, or advice of my organization or employer.</p></div></footer>
+<script>(function () {
+  // The fan: 600 random walks from today, drawn as the bands that hold 95, 80 and 50 percent of them.
+  var c = document.getElementById('fan'), g = c.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, past, bands, some, run = 0;
+  function normal() { return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.283 * Math.random()); }
+  function make() {
+    var n = 90, m = 60, i, j, v = 0, drift = .06 + Math.random() * .025;
+    past = [0];
+    for (i = 1; i < n; i++) past.push(v += normal() * .62 - v * .035);
+    past = past.map(function (x) { return (x - v) * .7; });
+    var ends = []; for (j = 0; j <= m; j++) ends.push([0]);
+    some = [];
+    for (i = 0; i < 600; i++) { v = 0; var w = [0], s = 1; for (j = 1; j <= m; j++) { if (Math.random() < .03) s = s > 1 ? 1 : 1.8; v += drift + normal() * .62 * s; w.push(v); ends[j].push(v); } if (i < 7) some.push(w); }
+    ends.forEach(function (e) { e.sort(function (a, b) { return a - b; }); });
+    var q = function (p) { return ends.map(function (e) { return e[Math.floor(p * (e.length - 1))]; }); };
+    bands = [[q(.025), q(.975), '#c9d3f8'], [q(.1), q(.9), '#9fb0f3'], [q(.25), q(.75), '#6f86ea']]; bands.mid = q(.5);
+  }
+  function draw(t) {
+    var r = Math.min(devicePixelRatio || 1, 2), W = c.clientWidth, H = c.clientHeight;
+    if (c.width !== Math.round(W * r)) { c.width = Math.round(W * r); c.height = Math.round(H * r); }
+    g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H);
+    var wide = innerWidth > 860, now = W * (wide ? .5 : .42), base = H * (wide ? .72 : .6), top = Math.max.apply(0, bands[0][1]), low = Math.min.apply(0, bands[0][0].concat(past));
+    var k = Math.min(base * .93 / top, (H - base - (wide ? 54 : 8)) / -low), y = function (v) { return base - v * k; }, xp = function (i) { return i / (past.length - 1) * now; }, xf = function (i) { return now + i / (bands.mid.length - 1) * (W - now); };
+    var a = Math.min(1, t / .4), b = Math.max(0, (t - .4) / .6);
+    g.save(); g.beginPath(); g.rect(0, 0, t < .4 ? now * a : now + (W - now) * b, H); g.clip();
+    bands.forEach(function (d) { g.beginPath(); d[0].forEach(function (v, i) { g.lineTo(xf(i), y(v)); }); for (var i = d[1].length - 1; i >= 0; i--) g.lineTo(xf(i), y(d[1][i])); g.fillStyle = d[2]; g.fill(); });
+    g.lineWidth = 1.2; g.strokeStyle = 'rgba(255,255,255,.65)'; some.forEach(function (w) { g.beginPath(); w.forEach(function (v, i) { g.lineTo(xf(i), y(v)); }); g.stroke(); });
+    g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = '#10182b'; g.beginPath(); past.forEach(function (v, i) { g.lineTo(xp(i), y(v)); }); g.stroke();
+    g.setLineDash([2, 9]); g.lineCap = 'round'; g.beginPath(); bands.mid.forEach(function (v, i) { g.lineTo(xf(i), y(v)); }); g.stroke(); g.restore(); g.setLineDash([]);
+    if (t >= .4) { g.beginPath(); g.arc(now, y(0), 9, 0, 7); g.fillStyle = '#ffb547'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#10182b'; g.stroke(); }
+  }
+  function play() {
+    make(); var me = ++run, from = 0;
+    if (still || document.hidden) return draw(1);
+    setTimeout(function () { if (me === run) { run++; draw(1); } }, 2400);
+    requestAnimationFrame(function step(at) { if (me !== run) return; from = from || at; var t = Math.min(1, (at - from) / 1700); draw(1 - Math.pow(1 - t, 2)); if (t < 1) requestAnimationFrame(step); });
+  }
+  play(); document.getElementById('again').onclick = play;
+  addEventListener('resize', function () { run++; draw(1); });
 
+  // The filter. The first project shown gets the wide place.
+  var all = [].slice.call(document.querySelectorAll('.work')), keys = [].slice.call(document.querySelectorAll('[data-show]'));
+  function show(theme) {
+    var seen = 0;
+    all.forEach(function (w) { w.hidden = !!theme && w.dataset.theme !== theme; w.classList.toggle('first', !w.hidden && !seen++); });
+    keys.forEach(function (k) { k.setAttribute('aria-pressed', k.dataset.show === theme); });
+  }
+  keys.forEach(function (k) { k.onclick = function () { show(k.dataset.show); }; }); show('');
+})();
+</script>
 </body>
 </html>
