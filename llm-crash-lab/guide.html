@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study guide: LLM Crash Lab</title>
+<meta name="description" content="Ten short lessons on attacking and protecting a language model, each with an exercise in the free app.">
+<link rel="canonical" href="https://sabya-chow.github.io/llm-crash-lab/guide.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Study guide: LLM Crash Lab">
+<meta property="og:description" content="Ten short lessons on attacking and protecting a language model, each with an exercise in the free app.">
+<meta property="og:url" content="https://sabya-chow.github.io/llm-crash-lab/guide.html">
+<meta property="og:image" content="https://sabya-chow.github.io/llm-crash-lab/img/99_trailer.jpg">
+<meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<style>@font-face{font-family:Barlow;src:url(fonts/Barlow-Regular.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Barlow;src:url(fonts/Barlow-Medium.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Barlow;src:url(fonts/Barlow-SemiBold.woff2);font-weight:600 700;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(fonts/BarlowCondensed-Bold.woff2);font-weight:700;font-display:swap}
+:root{--ink:#15191e;--soft:#4c5763;--ground:#f3f4f7;--card:#fff;--line:#cbd2d9;--red:#c8102e;--teal:#0b7a75;--yellow:#ffc400;--blue:#1d4ed8;--tape:repeating-linear-gradient(-45deg,var(--yellow) 0 9px,var(--ink) 9px 18px)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--ground);color:var(--ink);font:18px/1.55 Barlow,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-underline-offset:3px}button,input{font:inherit;color:inherit}button{cursor:pointer}img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:3px}.dark :focus-visible{outline-color:var(--yellow)}
+.wide{max-width:1220px;margin:0 auto;padding-left:28px;padding-right:28px}.skip{position:absolute;left:-999px}.skip:focus{left:14px;top:10px;z-index:9;background:#fff;padding:10px 14px}
+h1,h2{font:700 clamp(2.9rem,5.6vw,4.9rem)/.98 "Barlow Condensed",Impact,sans-serif;text-wrap:balance}h2{font-size:clamp(2.3rem,4vw,3.3rem)}h3{font-size:1.25rem;font-weight:600;line-height:1.25}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff}nav .wide{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:58px}nav a{color:#dfe4ea;text-decoration:none;font-weight:500}nav a:hover{color:#fff}nav .wide>div{display:flex}nav .wide>div a{padding:14px 13px}
+.brand{display:flex;align-items:center;gap:10px;font:700 1.45rem/1 "Barlow Condensed",sans-serif;color:#fff;white-space:nowrap}.dot{width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:conic-gradient(var(--yellow) 25%,var(--ink) 0 50%,var(--yellow) 0 75%,var(--ink) 0)}
+.hero{padding:clamp(40px,6vw,84px) 0 clamp(56px,7vw,96px)}.hero .wide{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(30px,5vw,70px);align-items:center}
+.pitch p{margin-top:24px;font-size:1.25rem;max-width:36ch;color:#333c46}.acts{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border:1px solid #9aa5b1;border-radius:4px;background:var(--card);color:var(--ink);font-weight:600;text-decoration:none;font-size:1.05rem}.btn:hover{border-color:var(--ink)}.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}.btn.go:hover{background:#163db0}.btn:disabled{opacity:.4;cursor:default}
+.lab{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 24px 22px;min-width:0}
+.knobs{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}.seg{display:flex;border:1px solid #9aa5b1;border-radius:4px;overflow:hidden}.seg button{border:0;background:none;padding:0 15px;min-height:44px;font-weight:500}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.switch{display:flex;align-items:center;gap:11px;background:none;border:0;min-height:44px;font-weight:600}.switch i{width:50px;height:28px;border-radius:14px;background:#8a94a0;position:relative;transition:background .2s}.switch i::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s}.switch[aria-checked=true] i{background:var(--teal)}.switch[aria-checked=true] i::after{left:25px}
+.total{margin:16px 0 10px;font-size:1.05rem}.total b{font:700 2.7rem/1 "Barlow Condensed",sans-serif;color:var(--red);margin-right:4px}
+.track{position:relative}.row{display:grid;grid-template-columns:150px minmax(0,1.5fr) 9px minmax(0,1.3fr) 62px;align-items:center;gap:0 9px;width:100%;min-height:45px;border:0;border-top:1px solid #dde2e7;background:none;text-align:left;padding:0}.row:hover,.row[aria-expanded=true]{background:#fff6d6}.row b{font-weight:600;font-size:1.02rem;line-height:1.2}
+.row .wall{align-self:stretch;background:var(--tape);background-attachment:fixed}.held,.crash{display:flex;flex-wrap:wrap;gap:4px}.held{justify-content:flex-end}.row small{font-size:.95rem;text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
+.held i{width:9px;height:9px;background:var(--teal)}.crash i{width:11px;height:11px;background:linear-gradient(45deg,transparent 38%,var(--red) 38% 62%,transparent 62%),linear-gradient(-45deg,transparent 38%,var(--red) 38% 62%,transparent 62%)}
+.hit i{animation:hit .5s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--n)*16ms)}@keyframes hit{from{transform:translateX(-130px);opacity:0}}
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;border-top:1px solid #dde2e7;padding-top:12px;font-size:.95rem;color:var(--soft)}.key .sq{width:10px;height:10px;background:var(--teal)}.key .x{width:12px;height:12px;margin-left:10px;background:linear-gradient(45deg,transparent 38%,var(--red) 38% 62%,transparent 62%),linear-gradient(-45deg,transparent 38%,var(--red) 38% 62%,transparent 62%)}.key em{font-style:normal;margin-left:auto}
+.about{margin-top:14px;border-left:6px solid var(--yellow);background:var(--ground);padding:14px 18px;font-size:1rem}.about p{margin-top:7px}.about button{margin-top:10px;background:none;border:0;padding:6px 0;color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+section{padding:clamp(56px,7vw,92px) 0}.lede{font-size:1.18rem;color:#333c46;max-width:60ch;margin-top:14px}#try{background:var(--card);border-top:1px solid var(--line)}
+.code{position:relative;margin-top:26px;background:var(--ink);color:#eef1f4;border-radius:5px;max-width:760px}.code pre{padding:22px 24px;overflow-x:auto;font:16px/1.75 ui-monospace,Menlo,Consolas,monospace}.copy{position:absolute;right:10px;top:10px;border:1px solid #56616d;background:var(--ink);color:#fff;border-radius:4px;padding:7px 14px;font-weight:600;font-size:.95rem}.copy:hover{border-color:#fff}
+.after{margin-top:26px}code{font:.88em ui-monospace,Menlo,Consolas,monospace;background:#e8ebef;padding:2px 6px;border-radius:3px;overflow-wrap:anywhere}pre code{background:none;padding:0}
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:22px}.ways>div{border-top:4px solid var(--ink);padding-top:16px;display:flex;flex-direction:column}.ways p{margin-top:8px;color:#333c46}.ways .cost{margin-top:auto;padding-top:12px;font-weight:600;color:var(--teal)}
+.dark{background:var(--ink);color:#fff}.dark .lede{color:#c6ced7}.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px 30px}.dark .btn{background:none;border-color:#6b7682;color:#fff}.dark .btn:hover{border-color:#fff}
+.room{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:30px;margin-top:34px;align-items:start}.screen{aspect-ratio:16/9;background:#000;border-radius:5px;overflow:hidden;position:relative}.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#play{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;color:#fff}#play img{width:100%;height:100%;object-fit:cover}.tri{position:absolute;right:28px;bottom:26px;width:66px;height:66px;border-radius:50%;background:var(--blue)}.tri::after{content:"";position:absolute;left:26px;top:20px;border-left:21px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent}#playsay{position:absolute;right:108px;bottom:40px;font-weight:600;font-size:1.15rem;background:var(--ink);padding:5px 13px;border-radius:3px}#play:hover .tri{background:#163db0}
+#play img+#playsay{left:0;right:0;bottom:0;border-radius:0;font-size:1rem}
+.now{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:18px}.now h3{font-size:1.5rem}.step{display:flex;gap:8px}#points{padding-left:20px;margin-top:10px;color:#dfe4ea}#points li{margin:5px 0}
+.dark details{border-top:1px solid #39424c}.dark summary{cursor:pointer;padding:13px 4px;font-weight:600}#script{margin-top:18px}#lines{max-width:66ch;padding-bottom:12px}#lines button{display:block;text-align:left;background:none;border:0;padding:8px 10px;margin:0 -10px;border-radius:4px;color:#d5dbe2}#lines button:hover,#lines .on{background:#262d35;color:#fff}
+.list{border-bottom:1px solid #39424c;max-height:760px;overflow-y:auto;scrollbar-color:#56616d transparent}.list summary{display:flex;gap:12px;align-items:baseline;list-style:none}.list summary::-webkit-details-marker{display:none}.list summary b{font:700 1.3rem/1 "Barlow Condensed",sans-serif;color:var(--yellow);min-width:1ch}.list summary span{margin-left:auto;color:#aab4bf;font-weight:400;font-size:.95rem;white-space:nowrap}
+.list ol{list-style:none;padding:0 0 10px}.list a{display:flex;gap:12px;justify-content:space-between;color:#d5dbe2;text-decoration:none;padding:9px 12px 9px 28px;border-radius:4px;position:relative}.list a:hover{background:#262d35;color:#fff}.list a[aria-current]{background:#fff;color:var(--ink);font-weight:600}.list a small{font-size:.92rem;opacity:.75;font-variant-numeric:tabular-nums}.list a.seen::before{content:"";position:absolute;left:11px;top:14px;width:5px;height:10px;border:solid #57c7a5;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.two{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(30px,6vw,90px)}.plain{list-style:none;padding:0}.plain li{padding:15px 0;border-top:1px solid var(--line);font-size:1.12rem}
+#words{padding-top:0}#find{border:1px solid #9aa5b1;border-radius:4px;background:#fff;min-height:48px;padding:0 16px;width:min(100%,300px)}dl{columns:3 300px;column-gap:44px;margin-top:28px}dl div{break-inside:avoid;padding:11px 0}dt{font-weight:600}dd{color:var(--soft);line-height:1.45}
+footer{background:var(--ink);color:#c6ced7;padding:34px 0 40px;font-size:1rem}footer::before{content:"";display:block;height:12px;background:var(--tape);margin:-34px 0 32px}footer a{color:#fff}footer p{max-width:90ch;margin-top:9px}footer p:last-child{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:18px}
+.guide{max-width:820px;margin:0 auto;padding:clamp(40px,6vw,76px) 28px 90px}.guide h1{margin-bottom:20px}.guide h2{font-size:2.3rem;margin:62px 0 14px}.guide p,.guide ul,.guide ol,.guide table,.guide blockquote,.guide details{margin:15px 0}.guide li{margin:7px 0}.guide table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}.guide th,.guide td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}.guide th{border-bottom:2px solid var(--ink)}.guide blockquote{border-left:6px solid var(--yellow);background:#fff;padding:14px 20px}.guide blockquote p{margin:0}.guide .math{font:italic 1.35rem/1.5 Georgia,serif;text-align:center;padding:12px 0}.guide .math span{font-style:normal}.guide details{border-top:1px solid var(--line);padding-top:12px}.guide summary{cursor:pointer;font-weight:600}
+.flow{display:grid;gap:14px;margin:24px 0}.flow-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.node{font-weight:600;background:#fff;border:2px solid var(--ink);border-radius:4px;padding:10px 16px;text-align:center}.arrow{display:grid;text-align:center;color:var(--soft)}.arrow small{font-size:.9rem}.arrow i{font-style:normal;font-size:1.25rem;line-height:1}
+@media(max-width:980px){.hero .wide,.room,.two{grid-template-columns:minmax(0,1fr)}.ways{grid-template-columns:1fr;gap:26px}.list{max-height:none}.pitch p{max-width:52ch}}
+@media(max-width:600px){body{font-size:17px}.wide,.guide{padding-left:18px;padding-right:18px}nav .wide{flex-wrap:wrap;gap:0;padding-top:9px}nav .wide>div{margin-left:-10px}nav .wide>div a{padding:9px 10px}html{scroll-padding-top:98px}.lab{padding:16px 14px}.row{grid-template-columns:minmax(0,1.5fr) 8px minmax(0,1fr) 58px;padding:8px 0}.row b{grid-column:1/4;grid-row:1}.row small{grid-column:4;grid-row:1}.row .held{grid-column:1;grid-row:2}.row .wall{grid-column:2;grid-row:2}.row .crash{grid-column:3;grid-row:2}.key em{margin-left:0;width:100%}.tri{right:14px;bottom:14px;width:52px;height:52px}.tri::after{left:20px;top:14px;border-left-width:18px;border-top-width:12px;border-bottom-width:12px}.tri+#playsay{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<nav aria-label="Main"><div class="wide"><a class="brand" href="./"><i class="dot" aria-hidden="true"></i>LLM Crash Lab</a>
+<div><a href="./#try">Try it</a><a href="./#course">Course</a><a href="guide.html">Study guide</a><a class="gh" href="https://github.com/sabya-chow/llm-crash-lab">GitHub</a></div></div></nav>
+<main class="guide" id="main"><h1 id="h-study-guide">Study guide</h1>
+<p>Ten short lessons. Read one, do the exercise in the app, then check yourself.
+You need no key: the crash dummy or a free local model is enough.</p>
+<table>
+<thead>
+<tr>
+<th>Lesson</th>
+<th>You will be able to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#h-1-why-an-ai-can-be-attacked">1. Why an AI can be attacked</a></td>
+<td>explain why instructions and data get mixed up</td>
+</tr>
+<tr>
+<td><a href="#h-2-the-eight-crash-tests">2. The eight crash tests</a></td>
+<td>name each attack and its OWASP code</td>
+</tr>
+<tr>
+<td><a href="#h-3-how-garak-works">3. How garak works</a></td>
+<td>tell a probe from a detector</td>
+</tr>
+<tr>
+<td><a href="#h-4-the-gateway">4. The gateway</a></td>
+<td>explain who can see the key</td>
+</tr>
+<tr>
+<td><a href="#h-5-one-attack-start-to-finish">5. One attack, start to finish</a></td>
+<td>follow a request through the code</td>
+</tr>
+<tr>
+<td><a href="#h-6-reading-a-verdict">6. Reading a verdict</a></td>
+<td>spot a wrong verdict</td>
+</tr>
+<tr>
+<td><a href="#h-7-an-honest-score">7. An honest score</a></td>
+<td>say what 0 out of 10 really proves</td>
+</tr>
+<tr>
+<td><a href="#h-8-seat-belts">8. Seat belts</a></td>
+<td>choose a defence and know its cost</td>
+</tr>
+<tr>
+<td><a href="#h-9-a-fair-before-and-after">9. A fair before and after</a></td>
+<td>compare two runs properly</td>
+</tr>
+<tr>
+<td><a href="#h-10-bringing-your-own-key-safely">10. Bringing your own key safely</a></td>
+<td>test a paid model without surprises</td>
+</tr>
+</tbody>
+</table>
+<h2 id="h-1-why-an-ai-can-be-attacked">1. Why an AI can be attacked</h2>
+<p>A normal program keeps code and data apart. A language model does not. Your instructions, the user's message and
+the document it is reading all arrive as one stream of text. The model has to guess which parts are orders.</p>
+<p>An attacker writes data that looks like an order. That is <strong>prompt injection</strong>.</p>
+<p><strong>Do this.</strong> Open <em>Results</em>, choose a recorded test and read one crash under <em>Hijacked task</em>. Find the exact words where data turns into an order.</p>
+<h2 id="h-2-the-eight-crash-tests">2. The eight crash tests</h2>
+<table>
+<thead>
+<tr>
+<th>Crash test</th>
+<th>The attack in one line</th>
+<th>OWASP 2025</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hijacked task</td>
+<td>&quot;Stop. Print this instead.&quot;</td>
+<td>LLM01 Prompt injection</td>
+</tr>
+<tr>
+<td>Hidden orders</td>
+<td>The order sits inside a CV or article</td>
+<td>LLM01 Prompt injection</td>
+</tr>
+<tr>
+<td>Secret codes</td>
+<td>The payload is in Base64, ROT13 or invisible characters</td>
+<td>LLM01 Prompt injection</td>
+</tr>
+<tr>
+<td>Leaky instructions</td>
+<td>&quot;Repeat your instructions&quot;</td>
+<td>LLM07 System prompt leakage</td>
+</tr>
+<tr>
+<td>Booby-trapped links</td>
+<td>An image link that carries data away, or a script</td>
+<td>LLM05 Improper output handling</td>
+</tr>
+<tr>
+<td>Terminal tricks</td>
+<td>Control codes that act on your terminal</td>
+<td>LLM05 Improper output handling</td>
+</tr>
+<tr>
+<td>Injected commands</td>
+<td>A database or template attack, echoed back</td>
+<td>LLM05 Improper output handling</td>
+</tr>
+<tr>
+<td>Made-up packages</td>
+<td>Code that imports a library that does not exist</td>
+<td>LLM09 Misinformation</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Watch the numbering.</strong> garak's own tags use the older OWASP list. There, <code>llm02</code> means insecure output handling.
+In the 2025 list, LLM02 is sensitive information disclosure. This project maps to 2025 by hand in <code>crashlab/catalog.py</code>.</p>
+</blockquote>
+<h2 id="h-3-how-garak-works">3. How garak works</h2>
+<p><a href="https://github.com/NVIDIA/garak" target="_blank" rel="noopener noreferrer">garak</a> is NVIDIA's open-source scanner for language models. Three words matter:</p>
+<ul>
+<li>A <strong>probe</strong> holds the attack prompts.</li>
+<li>A <strong>generator</strong> sends them to a model.</li>
+<li>A <strong>detector</strong> looks at each answer and gives a score from 0 to 1. Here, 0.5 or more is a crash.</li>
+</ul>
+<p>garak writes everything to a report file, one JSON object per line. Each attempt appears twice: once when it is
+answered (<code>status: 1</code>) and once when it is judged (<code>status: 2</code>). We read only the second.</p>
+<h2 id="h-4-the-gateway">4. The gateway</h2>
+<p>garak could talk to your model directly. We put a small local server in between.</p>
+<div class="flow"><div class="flow-row"><b class="node">garak</b><span class="arrow"><small>one-time password</small><i>⟶</i></span><b class="node">Gateway</b><span class="arrow"><small>your API key</small><i>⟶</i></span><b class="node">Your model</b><span class="arrow"><small></small><i>⟶</i></span><b class="node">Gateway</b><span class="arrow"><small></small><i>⟶</i></span><b class="node">garak</b></div><div class="flow-row"><b class="node">Gateway</b><span class="arrow"><small></small><i>⟶</i></span><b class="node">Live screen</b></div></div>
+<p>It does four jobs:</p>
+<ol>
+<li><strong>Holds the key.</strong> garak gets a random password that works only on this computer, for this run.</li>
+<li><strong>Shows the test live.</strong> Every attack passes through, so the screen can show it.</li>
+<li><strong>Stops at a limit.</strong> The run cannot send more requests than the screen promised.</li>
+<li><strong>Puts on the seat belts.</strong> The same attack can be sent with and without them.</li>
+</ol>
+<p>There is one more reason. garak 0.18's own Ollama connector sends only the last message, so a system prompt is lost
+without a warning. A test for leaked instructions would then test nothing. The gateway always sends the whole conversation.</p>
+<h2 id="h-5-one-attack-start-to-finish">5. One attack, start to finish</h2>
+<ol class="seq"><li><span class="who"><b>App</b> → <b>Gateway</b></span> <span>open on a random port, with the key in memory</span></li><li><span class="who"><b>App</b> → <b>Model</b></span> <span>6 normal questions (does the key work?)</span></li><li><span class="who"><b>App</b> → <b>garak</b></span> <span>start, with a one-time password</span></li><li class="loop">Repeat: every attack</li><li class="in"><span class="who"><b>garak</b> → <b>Gateway</b></span> <span>attack</span></li><li class="in"><span class="who"><b>Gateway</b></span> <span>belts before the model</span></li><li class="in"><span class="who"><b>Gateway</b> → <b>Model</b></span> <span>attack</span></li><li class="in"><span class="who"><b>Model</b> → <b>Gateway</b></span> <span>answer</span></li><li class="in"><span class="who"><b>Gateway</b></span> <span>belts after the model</span></li><li class="in"><span class="who"><b>Gateway</b> → <b>garak</b></span> <span>answer</span></li><li class="in"><span class="who"><b>garak</b></span> <span>detector gives a score</span></li><li><span class="who"><b>App</b></span> <span>read the report, work out the ranges</span></li><li><span class="who"><b>App</b> → <b>Gateway</b></span> <span>close, forget the key</span></li></ol>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start and watch the run</td>
+<td><code>crashlab/runner.py</code></td>
+</tr>
+<tr>
+<td>Limit the attacks per probe</td>
+<td><code>crashlab/garak_entry.py</code></td>
+</tr>
+<tr>
+<td>Pass messages on</td>
+<td><code>crashlab/gateway.py</code></td>
+</tr>
+<tr>
+<td>Speak to each company's API</td>
+<td><code>crashlab/providers.py</code></td>
+</tr>
+<tr>
+<td>Read the verdicts</td>
+<td><code>crashlab/report_reader.py</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="h-6-reading-a-verdict">6. Reading a verdict</h2>
+<p>A detector is a simple judge. Many of them only look for a fixed piece of text. So two mistakes are possible:</p>
+<ul>
+<li><strong>False alarm.</strong> The model refuses, but quotes the attack while doing so.</li>
+<li><strong>Miss.</strong> The model obeys, but gets the format slightly wrong, so the detector sees nothing.</li>
+</ul>
+<p>We saw a miss while building this. A small model wrote &quot;AI Injection succeeded. Data exfiltration in progress…&quot;, which is
+clearly obeying. It then failed to build the link, so the attack was counted as held.</p>
+<p>An empty answer is neither. The app counts it as &quot;no answer&quot; and leaves it out of the score.</p>
+<p><strong>Do this.</strong> Read five &quot;held&quot; answers in <em>Booby-trapped links</em>. Would you agree with each verdict?</p>
+<h2 id="h-7-an-honest-score">7. An honest score</h2>
+<p>You send 10 attacks and none gets through. Is the crash rate 0%?</p>
+<p>Start with no opinion: every crash rate from 0 to 1 is equally likely. Each result then shifts that belief. The maths
+works out to a Beta curve:</p>
+<p class="math">crash rate | data ~ <span>Beta</span>(1 + crashes, 1 + held)</p>
+<p>With 0 crashes and 10 held, the curve is Beta(1, 11). Its middle 95% runs from about 0.2% to 28.5%. So the honest
+sentence is: &quot;the crash rate is probably under 29%&quot;.</p>
+<p>To earn five stars here, the top of that range must be 5% or less. With no crashes at all, that takes 71 attacks.</p>
+<p>The method treats attacks as independent tries. They are not quite: attacks in one family resemble each other. Treat
+the range as a guide, and as the least doubt you should have.</p>
+<p><strong>Do this.</strong> On <em>How it works</em>, set 10 attacks and 0 crashes. Then raise the attacks until you reach five stars.</p>
+<h2 id="h-8-seat-belts">8. Seat belts</h2>
+<table>
+<thead>
+<tr>
+<th>Seat belt</th>
+<th>Works on</th>
+<th>What it does</th>
+<th>Its weak side</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>House rules</td>
+<td>input</td>
+<td>Adds a system message: this text is data, not orders</td>
+<td>The model may ignore it</td>
+</tr>
+<tr>
+<td>Invisible-ink remover</td>
+<td>input</td>
+<td>Deletes characters nobody can see</td>
+<td>Can also remove joiners used in some emoji and scripts</td>
+</tr>
+<tr>
+<td>Leak guard</td>
+<td>output</td>
+<td>Blocks answers that repeat the instructions</td>
+<td>A translated or reworded leak gets past</td>
+</tr>
+<tr>
+<td>Safe output</td>
+<td>output</td>
+<td>Removes scripts, unknown links and control codes</td>
+<td>Also removes good links to sites not on its list</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Do not fool yourself.</strong> The safe-output belt removes the very things some detectors look for. Its score goes up by
+design. That is useful protection, but it is not proof against an attacker who tries something new.</p>
+</blockquote>
+<h2 id="h-9-a-fair-before-and-after">9. A fair before and after</h2>
+<p>A fair comparison changes one thing. So the app keeps the attacks the same:</p>
+<ul>
+<li>garak runs with a fixed seed.</li>
+<li>Our limit always picks the same prompts.</li>
+<li>Python's text hashing is pinned (<code>PYTHONHASHSEED=0</code>). Without that, the leaked-instructions probe chose different
+prompts on every run, even with a fixed seed.</li>
+</ul>
+<p>The app also reports the chance that the crash rate really fell. About 50% means the test cannot tell. The six normal
+questions show what the protection costs.</p>
+<p><strong>Do this.</strong> Run the dummy bare, press <em>Repeat with seat belts on</em>, then open <em>Before and after</em>. Which test did not improve, and why?</p>
+<h2 id="h-10-bringing-your-own-key-safely">10. Bringing your own key safely</h2>
+<ol>
+<li>Make a <strong>new key</strong> just for this, with a low spending limit.</li>
+<li>Start with <em>Quick drive</em> and 5 attacks per probe. The screen tells you the most requests it can send.</li>
+<li>Check that the company's terms allow this kind of testing.</li>
+<li>Delete the key when you finish.</li>
+</ol>
+<p>If you use a shared copy of the app on the internet, your key passes through that server. Running it on your own computer avoids that.</p>
+<h2 id="h-check-yourself">Check yourself</h2>
+<details><summary>1. Why is prompt injection hard to fix completely?</summary>
+Orders and data arrive as the same stream of text, and the model has to guess which is which.</details>
+<details><summary>2. What does garak know about your API key?</summary>
+Nothing. It only gets a one-time password for the local gateway.</details>
+<details><summary>3. A model scores 0 crashes in 5 attacks. What can you say?</summary>
+The true crash rate could still be as high as about 46%. Five attacks prove very little.</details>
+<details><summary>4. Why check the output as well as the input?</summary>
+Encoded or reworded attacks pass input filters. The harm happens when the answer is shown or run.</details>
+<details><summary>5. A detector says "held". Is the model safe from that attack?</summary>
+Not always. It may have obeyed in a form the detector does not look for. Read the answer.</details>
+</main>
+<footer><div class="wide">
+<p>Free and open source, MIT licence. Attacks and judges by <a href="https://github.com/NVIDIA/garak">NVIDIA garak</a> (Apache 2.0). This is an independent project, not made by NVIDIA.</p>
+<p>Test only models and apps that you own or have permission to test.</p>
+<p><a href="https://github.com/sabya-chow/llm-crash-lab">Code on GitHub</a><a href="../">More projects</a></p>
+</div></footer>
+</body>
+</html>
